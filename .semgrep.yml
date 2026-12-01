@@ -1,0 +1,40 @@
+rules:
+  - id: consider-review-apps-scheduled
+    languages: [java]
+    severity: WARNING
+    message: Please ensure that your scheduled runs do not trigger on a review app.
+    patterns:
+      - pattern: |
+          @Scheduled(...)
+          $RETURN_TYPE $METHOD(...){
+            ...
+          }
+      - pattern-not:
+          patterns:
+            - pattern: |
+                @Profile("$PROFILES")
+                $RETURN_TYPE $METHOD(...){
+                  ...
+                }
+            - metavariable-regex:
+                metavariable: "$PROFILES"
+                regex: ".*!QA.*"
+  - id: check-for-startup-behavior
+    languages: [java]
+    severity: WARNING
+    message: Please check startup behavior to ensure the application does not perform weighty startup tasks.
+    patterns:
+      - pattern: |
+          class $CLASS implements ApplicationRunner{
+            ...
+          }
+      - pattern-not:
+          patterns:
+            - pattern: |
+                @Profile("$PROFILES")
+                class $CLASS implements ApplicationRunner{
+                  ...
+                }
+            - metavariable-regex:
+                metavariable: "$PROFILES"
+                regex: ".*!QA.*"
